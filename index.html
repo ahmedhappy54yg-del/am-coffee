@@ -1,425 +1,145 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>A&amp;M كافيه | بطاقة الولاء الرقمية</title>
-  <!-- خط Cairo العربي الأنيق -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet"
-  />
-  <!-- Tailwind CSS -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A&M Coffee | بطاقة الولاء الرقمية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" referrerpolicy="no-referrer"></script>
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            cairo: ['Cairo', 'sans-serif'],
-          },
-          colors: {
-            coffee: {
-              950: '#2C1E1A',
-              900: '#3E2723',
-              800: '#53352F',
-              700: '#6D4C41',
-              600: '#8D6E63',
-              400: '#C8A98E',
-              200: '#E8DDD3',
-              100: '#F4EFEA',
-              50: '#FAF8F5',
-            },
-          },
-        },
-      },
-    };
+    tailwind.config = { theme: { extend: { fontFamily: { cairo: ['Cairo','sans-serif'] }, colors: { coffee: {
+      950:'#2C1E1A',900:'#3E2723',800:'#53352F',700:'#6D4C41',600:'#8D6E63',400:'#C8A98E',200:'#E8DDD3',100:'#F4EFEA',50:'#FAF8F5'
+    }}}}};
   </script>
   <style>
-    body {
-      font-family: 'Cairo', sans-serif;
-      background-color: #FAF8F5;
-      color: #2C1E1A;
-    }
-
-    @keyframes stampPop {
-      0% { transform: scale(0.7); opacity: 0.4; }
-      60% { transform: scale(1.12); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    .stamp-pop {
-      animation: stampPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes softPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(62, 39, 35, 0.35); }
-      50% { box-shadow: 0 0 0 10px rgba(62, 39, 35, 0); }
-    }
-    .gift-pulse {
-      animation: softPulse 2s infinite;
-    }
-
-    .card-texture {
-      background-image: radial-gradient(rgba(62, 39, 35, 0.04) 1px, transparent 1px);
-      background-size: 16px 16px;
-    }
+    body{font-family:Cairo,sans-serif;background:#FAF8F5;color:#2C1E1A}
+    .card-texture{background-image:radial-gradient(rgba(62,39,35,.04) 1px,transparent 1px);background-size:16px 16px}
+    @keyframes pop{0%{transform:scale(.7);opacity:.4}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1);opacity:1}}
+    .stamp-pop{animation:pop .35s cubic-bezier(.22,1,.36,1) forwards}
+    @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(62,39,35,.3)}50%{box-shadow:0 0 0 10px rgba(62,39,35,0)}}
+    .gift-pulse{animation:pulse 2s infinite}
   </style>
 </head>
-<body class="min-h-screen flex flex-col items-center px-4 py-6 sm:py-10 selection:bg-coffee-200 selection:text-coffee-950">
+<body class="min-h-screen flex flex-col items-center px-4 py-6 sm:py-10">
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-coffee-950 text-white px-5 py-3 rounded-full text-sm shadow-lg opacity-0 pointer-events-none transition max-w-[92vw] text-center"></div>
 
-  <!-- طبقة الاحتفال (Confetti Canvas) -->
-  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50 hidden"></canvas>
-
-  <!-- رسالة تنبيه داخلية أنيقة (Toast) -->
-  <div
-    id="toast"
-    role="status"
-    aria-live="polite"
-    class="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-coffee-950 text-coffee-50 px-5 py-2.5 rounded-full text-sm font-semibold shadow-lg opacity-0 pointer-events-none transition-all duration-300 -translate-y-2 whitespace-nowrap max-w-[90vw] truncate"
-  ></div>
-
-  <!-- شريط التنقل العلوي بين واجهة العميل ولوحة الكاشير -->
   <nav class="w-full max-w-2xl mb-6 flex items-center justify-between gap-3">
-    <div class="flex items-center gap-2.5">
-      <div class="w-9 h-9 rounded-xl bg-coffee-900 text-coffee-50 flex items-center justify-center shadow-sm">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
-          <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
-          <path d="M6 2v3M10 2v3M14 2v3"/>
-        </svg>
-      </div>
-      <div class="leading-tight">
-        <span class="font-extrabold text-sm text-coffee-950 block">A&amp;M كافيه</span>
-        <span class="text-[11px] text-coffee-600 font-medium">AM Coffee</span>
-      </div>
+    <div class="flex items-center gap-2">
+      <div class="w-10 h-10 rounded-xl bg-coffee-900 text-white flex items-center justify-center text-xl">☕</div>
+      <div><b class="block text-sm">A&M كافيه</b><span class="text-xs text-coffee-600">AM Coffee</span></div>
     </div>
-
-    <div class="inline-flex bg-white p-1 rounded-2xl border border-coffee-200 shadow-xs">
-      <button
-        id="tabCustomer"
-        type="button"
-        class="px-3.5 py-2 rounded-xl text-xs font-bold transition bg-coffee-900 text-coffee-50 cursor-pointer"
-      >
-        بطاقة العميل
-      </button>
-      <button
-        id="tabCashier"
-        type="button"
-        class="px-3.5 py-2 rounded-xl text-xs font-bold transition text-coffee-700 hover:bg-coffee-50 cursor-pointer"
-      >
-        لوحة الكاشير
-      </button>
+    <div class="flex bg-white p-1 rounded-2xl border border-coffee-200">
+      <button id="tabCustomer" class="px-3 py-2 rounded-xl text-xs font-bold bg-coffee-900 text-white">بطاقة العميل</button>
+      <button id="tabCashier" class="px-3 py-2 rounded-xl text-xs font-bold text-coffee-700">لوحة الكاشير</button>
     </div>
   </nav>
 
-  <!-- ========================================================= -->
-  <!-- 1. واجهة العميل (Customer View - Default)                  -->
-  <!-- ========================================================= -->
-  <main id="customerView" class="w-full max-w-md mx-auto">
-    <section class="bg-white rounded-3xl shadow-[0_20px_50px_-20px_rgba(44,30,26,0.16)] border border-coffee-200 overflow-hidden card-texture">
-      <!-- رأس الكارت -->
-      <header class="bg-coffee-900 text-coffee-50 px-6 pt-7 pb-6 relative overflow-hidden">
-        <div class="absolute -left-10 -top-10 w-32 h-32 rounded-full bg-white/5"></div>
-        <div class="absolute -right-8 -bottom-12 w-28 h-28 rounded-full bg-white/5"></div>
-
-        <div class="relative flex items-center justify-between gap-4">
-          <div>
-            <h1 class="text-xl font-extrabold tracking-tight leading-tight">A&amp;M كافيه</h1>
-            <p class="text-xs text-coffee-400 font-semibold tracking-wide mt-0.5">AM Coffee</p>
-          </div>
-          <span class="text-[11px] font-semibold bg-white/10 border border-white/15 px-3 py-1 rounded-full text-coffee-100 whitespace-nowrap">
-            بطاقة الولاء الرقمية
-          </span>
+  <main id="customerView" class="w-full max-w-md">
+    <section class="bg-white rounded-3xl shadow-xl border border-coffee-200 overflow-hidden card-texture">
+      <header class="bg-coffee-900 text-white p-6">
+        <div class="flex justify-between items-center gap-3">
+          <div><h1 class="text-xl font-extrabold">A&M كافيه</h1><p class="text-xs text-coffee-400">AM Coffee</p></div>
+          <span class="text-xs bg-white/10 rounded-full px-3 py-2">بطاقة الولاء الرقمية</span>
         </div>
-
-        <p class="relative mt-4 text-xs text-coffee-100/90 font-medium leading-relaxed">
-          اجمع 8 أختام واحصل على مشروب أو كوكيز مجاناً
-        </p>
+        <p class="mt-4 text-xs text-coffee-100">اجمع 8 أختام واحصل على مشروب أو كوكيز مجاناً</p>
       </header>
-
-      <!-- جسم واجهة العميل -->
-      <div class="px-6 py-6">
-        <!-- نموذج البحث برقم الهاتف -->
+      <div class="p-6">
         <form id="customerLookupForm" class="mb-5">
-          <label for="customerPhoneInput" class="block text-xs font-bold text-coffee-800 mb-2">
-            ادخل رقم هاتفك لعرض بطاقتك
-          </label>
+          <label class="block text-xs font-bold mb-2" for="customerPhoneInput">ادخل رقم هاتفك لعرض بطاقتك</label>
           <div class="flex gap-2">
-            <input
-              id="customerPhoneInput"
-              type="tel"
-              inputmode="numeric"
-              dir="ltr"
-              placeholder="01012345678"
-              class="flex-1 min-w-0 rounded-xl border border-coffee-200 bg-coffee-50 px-4 py-3 text-sm font-bold text-coffee-950 placeholder:text-coffee-400 focus:outline-none focus:ring-2 focus:ring-coffee-700 text-right"
-              required
-            />
-            <button
-              type="submit"
-              class="px-5 py-3 rounded-xl bg-coffee-900 hover:bg-coffee-800 active:scale-[0.98] text-coffee-50 text-xs font-bold transition cursor-pointer whitespace-nowrap"
-            >
-              عرض الكارت
-            </button>
+            <input id="customerPhoneInput" type="tel" inputmode="numeric" dir="ltr" placeholder="01012345678" required class="flex-1 min-w-0 rounded-xl border border-coffee-200 bg-coffee-50 px-4 py-3 text-sm text-right">
+            <button class="px-4 rounded-xl bg-coffee-900 text-white text-xs font-bold">عرض الكارت</button>
           </div>
-          <div id="recaptcha-container"></div>
+          <div id="recaptcha-container" class="mt-2"></div>
           <div id="otpSection" class="hidden mt-3 space-y-2">
-            <label for="customerOtpInput" class="block text-xs font-bold text-coffee-800">اكتب كود التحقق المرسل في رسالة SMS</label>
-            <input id="customerOtpInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" placeholder="123456" class="w-full rounded-xl border border-coffee-200 bg-coffee-50 px-4 py-3 text-sm font-bold text-coffee-950 text-center tracking-[0.3em]" />
-            <button id="verifyOtpBtn" type="button" class="w-full py-3 rounded-xl bg-coffee-700 text-coffee-50 text-xs font-bold">تأكيد الكود وعرض البطاقة</button>
+            <label for="customerOtpInput" class="block text-xs font-bold">اكتب كود التحقق المرسل SMS</label>
+            <input id="customerOtpInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" placeholder="123456" class="w-full rounded-xl border border-coffee-200 bg-coffee-50 px-4 py-3 text-center tracking-widest">
+            <button id="verifyOtpBtn" type="button" class="w-full py-3 rounded-xl bg-coffee-700 text-white text-xs font-bold">تأكيد الكود وعرض البطاقة</button>
           </div>
         </form>
-
-        <!-- رسالة في حالة عدم وجود بطاقة -->
-        <div
-          id="customerNotFound"
-          class="hidden rounded-2xl bg-coffee-50 border border-coffee-200 p-5 text-center mb-4"
-        >
-          <p class="text-sm font-bold text-coffee-900 mb-1">لا توجد بطاقة مسجلة بهذا الرقم</p>
-          <p class="text-xs text-coffee-600 leading-relaxed">
-            اطلب من الكاشير تسجيل رقمك في A&amp;M كافيه للبدء في جمع الأختام فوراً.
-          </p>
+        <div id="customerLoading" class="hidden py-5 text-center text-sm text-coffee-600">جاري تحميل بطاقتك...</div>
+        <div id="customerNotFound" class="hidden rounded-2xl bg-coffee-50 border border-coffee-200 p-4 text-center mb-4">
+          <b class="text-sm">لا توجد بطاقة مسجلة بهذا الرقم</b>
+          <p class="text-xs text-coffee-600 mt-1">اطلب من الكاشير تسجيل رقمك للبدء في جمع الأختام.</p>
         </div>
-
-        <!-- حالة التحميل -->
-        <div id="customerLoading" class="hidden py-6 text-center text-xs font-semibold text-coffee-600">
-          جاري تحميل بطاقتك...
-        </div>
-
-        <!-- تفاصيل بطاقة العميل (تظهر بعد العثور عليها) -->
         <div id="customerCardContent" class="hidden">
-          <!-- بيانات العميل -->
-          <div class="flex items-center justify-between bg-coffee-50 rounded-2xl p-4 border border-coffee-200/70 mb-5">
-            <div class="min-w-0">
-              <p class="text-[11px] font-semibold text-coffee-600">مرحباً بك</p>
-              <h2 id="custNameDisplay" class="text-base font-extrabold text-coffee-950 truncate">-</h2>
-              <p id="custPhoneDisplay" dir="ltr" class="text-xs font-semibold text-coffee-700 text-right">-</p>
-            </div>
-            <div class="text-left shrink-0">
-              <span class="text-[11px] font-semibold text-coffee-600 block">الهدايا المستبدلة</span>
-              <span id="custRewardsDisplay" class="text-lg font-extrabold text-coffee-900">0</span>
-            </div>
+          <div class="flex justify-between items-center bg-coffee-50 rounded-2xl p-4 mb-5">
+            <div><span class="text-xs text-coffee-600">مرحباً بك</span><h2 id="custNameDisplay" class="font-extrabold">-</h2><p id="custPhoneDisplay" dir="ltr" class="text-xs"></p></div>
+            <div class="text-left"><span class="text-xs text-coffee-600">الهدايا المستبدلة</span><b id="custRewardsDisplay" class="block text-xl">0</b></div>
           </div>
-
-          <!-- العداد وشريط التقدم -->
-          <div class="mb-5">
-            <div class="flex items-end justify-between mb-2">
-              <div>
-                <span class="text-xs font-semibold text-coffee-600 block mb-0.5">أختامك الحالية</span>
-                <div class="flex items-baseline gap-1.5">
-                  <span id="custStampsCount" class="text-2xl font-extrabold text-coffee-950">0</span>
-                  <span class="text-sm font-semibold text-coffee-600">من 8</span>
-                </div>
-              </div>
-              <span id="custRemainingBadge" class="text-xs font-bold text-coffee-900 bg-coffee-100 px-3 py-1.5 rounded-full">
-                متبقي 8 أختام
-              </span>
-            </div>
-
-            <div class="w-full h-2.5 bg-coffee-100 rounded-full overflow-hidden border border-coffee-200/60">
-              <div
-                id="custProgressBar"
-                class="h-full bg-gradient-to-l from-coffee-900 to-coffee-400 rounded-full transition-all duration-500 ease-out"
-                style="width: 0%;"
-              ></div>
-            </div>
-            <p id="custMotivationText" class="mt-2.5 text-xs text-coffee-700 leading-relaxed font-medium">
-              متبقي لك 8 أختام للحصول على مشروب أو كوكيز مجاناً!
-            </p>
+          <div class="flex justify-between items-end mb-2">
+            <div><span class="text-xs text-coffee-600">أختامك الحالية</span><div><b id="custStampsCount" class="text-2xl">0</b><span class="text-xs"> من 8</span></div></div>
+            <span id="custRemainingBadge" class="text-xs bg-coffee-100 px-3 py-2 rounded-full">متبقي 8 أختام</span>
           </div>
-
-          <!-- شبكة الأختام (8 أختام) -->
-          <div id="custStampsGrid" class="grid grid-cols-4 gap-3 mb-5" aria-label="أختام الولاء"></div>
-
-          <!-- لافتة اكتمال البطاقة -->
-          <div
-            id="custRewardReady"
-            class="hidden mb-5 rounded-2xl bg-coffee-100 border border-coffee-400/70 p-4 text-center gift-pulse"
-          >
-            <p class="text-sm font-extrabold text-coffee-950 mb-1">مبروك! هديتك جاهزة 🎉</p>
-            <p class="text-xs text-coffee-700">
-              أظهر هذا الكارت للكاشير لاستبدال مشروب أو كوكيز مجاناً.
-            </p>
-          </div>
-
-          <!-- QR الخاص بالعميل ليقوم الكاشير بالتعرف عليه -->
-          <div class="flex items-center gap-4 bg-coffee-50 rounded-2xl p-4 border border-coffee-200/70">
-            <div class="bg-white p-2 rounded-xl border border-coffee-200 shrink-0">
-              <svg
-                id="custQrSvg"
-                class="w-20 h-20"
-                viewBox="0 0 29 29"
-                shape-rendering="crispEdges"
-                role="img"
-                aria-label="رمز QR الخاص بالعميل"
-              ></svg>
-            </div>
-            <div class="min-w-0 flex-1 space-y-1">
-              <p class="text-xs font-extrabold text-coffee-950">رمز البطاقة الخاص بك</p>
-              <p class="text-[11px] text-coffee-700 leading-relaxed">
-                أظهر هذا الكود أو رقم هاتفك للكاشير عند الطلب لإضافة ختم جديد إلى بطاقتك.
-              </p>
-            </div>
+          <div class="h-2.5 bg-coffee-100 rounded-full overflow-hidden"><div id="custProgressBar" class="h-full bg-coffee-900" style="width:0%"></div></div>
+          <p id="custMotivationText" class="text-xs mt-3 text-coffee-700"></p>
+          <div id="custStampsGrid" class="grid grid-cols-4 gap-3 my-5"></div>
+          <div id="custRewardReady" class="hidden rounded-2xl bg-coffee-100 p-4 text-center mb-5 gift-pulse"><b>مبروك! هديتك جاهزة 🎉</b><p class="text-xs mt-1">أظهر البطاقة للكاشير لاستبدال الهدية.</p></div>
+          <div class="bg-coffee-50 rounded-2xl p-4 text-center"><b class="text-xs">رقم بطاقتك</b><p id="customerCardNumber" dir="ltr" class="font-bold text-sm mt-1"></p></div>
+          <div class="mt-4 rounded-2xl border border-coffee-200 bg-white p-4 text-center">
+            <b class="text-xs">QR بطاقة الولاء</b>
+            <div id="customerQr" class="mx-auto mt-3 flex min-h-36 w-36 items-center justify-center"></div>
+            <p class="mt-2 text-[11px] text-coffee-600">امسح الرمز لفتح صفحة البطاقة. سيظل التحقق برسالة SMS مطلوباً.</p>
           </div>
         </div>
-
-        <!-- فاصل وتذييل الكافيه -->
-        <div class="my-6 flex items-center gap-3">
-          <span class="flex-1 border-t border-dashed border-coffee-200"></span>
-          <span class="text-[11px] font-semibold text-coffee-400">موقعنا وحسابنا</span>
-          <span class="flex-1 border-t border-dashed border-coffee-200"></span>
+        <div class="border-t border-dashed border-coffee-200 my-6 pt-4 text-center text-xs text-coffee-700">
+          <p>صن مول خلف قصر الثقافة - الصالحية</p>
+          <a href="https://instagram.com/am__coffee1" target="_blank" rel="noopener" dir="ltr" class="font-bold">@am__coffee1</a>
         </div>
-
-        <footer class="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-coffee-700">
-          <span class="font-semibold text-center sm:text-right">صن مول خلف قصر الثقافة - الصالحية</span>
-          <a
-            href="https://instagram.com/am__coffee1"
-            target="_blank"
-            rel="noopener noreferrer"
-            dir="ltr"
-            class="font-bold text-coffee-900 hover:text-coffee-600 transition"
-          >@am__coffee1</a>
-        </footer>
       </div>
     </section>
   </main>
 
-  <!-- ========================================================= -->
-  <!-- 2. لوحة الكاشير (Cashier / Owner Dashboard - Protected)    -->
-  <!-- ========================================================= -->
-  <main id="cashierView" class="w-full max-w-2xl mx-auto hidden">
-    <!-- شاشة تسجيل دخول الكاشير -->
-    <section
-      id="cashierLoginSection"
-      class="max-w-md mx-auto bg-white rounded-3xl shadow-[0_20px_50px_-20px_rgba(44,30,26,0.16)] border border-coffee-200 p-6 sm:p-8"
-    >
-      <div class="text-center mb-6">
-        <div class="w-12 h-12 rounded-2xl bg-coffee-900 text-coffee-50 flex items-center justify-center mx-auto mb-3 shadow-sm">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-          </svg>
-        </div>
-        <h2 class="text-lg font-extrabold text-coffee-950">دخول الكاشير / المالك</h2>
-        <p class="text-xs text-coffee-600 mt-1">
-          سجّل دخولك لإضافة الأختام واستبدال هدايا عملاء A&amp;M كافيه
-        </p>
-      </div>
-
+  <main id="cashierView" class="hidden w-full max-w-2xl">
+    <section id="cashierLoginSection" class="max-w-md mx-auto bg-white rounded-3xl shadow-xl border border-coffee-200 p-6 sm:p-8">
+      <div class="text-center mb-6"><div class="text-3xl mb-2">🔐</div><h2 class="font-extrabold text-lg">دخول المالك / الكاشير</h2><p class="text-xs text-coffee-600 mt-1">سجّل الدخول لإدارة بطاقات العملاء</p></div>
       <form id="cashierLoginForm" class="space-y-4">
-        <div>
-          <label for="loginEmail" class="block text-xs font-bold text-coffee-800 mb-1.5">البريد الإلكتروني</label>
-          <input
-            id="loginEmail"
-            type="email"
-            dir="ltr"
-            placeholder="owner@amcoffee.com"
-            class="w-full rounded-xl border border-coffee-200 bg-coffee-50 px-4 py-3 text-sm text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700 text-right"
-            required
-          />
-        </div>
-        <div>
-          <label for="loginPassword" class="block text-xs font-bold text-coffee-800 mb-1.5">كلمة المرور</label>
-          <input
-            id="loginPassword"
-            type="password"
-            dir="ltr"
-            placeholder="••••••••"
-            class="w-full rounded-xl border border-coffee-200 bg-coffee-50 px-4 py-3 text-sm text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700 text-right"
-            required
-          />
-        </div>
-        <p id="loginError" class="text-xs font-semibold text-red-700 text-center min-h-[18px]"></p>
-        <button
-          id="loginSubmitBtn"
-          type="submit"
-          class="w-full py-3 rounded-xl bg-coffee-900 hover:bg-coffee-800 text-coffee-50 font-bold text-sm transition cursor-pointer"
-        >
-          تسجيل الدخول
-        </button>
+        <div><label for="loginEmail" class="block text-xs font-bold mb-2">البريد الإلكتروني</label><input id="loginEmail" type="email" autocomplete="username" dir="ltr" required class="w-full rounded-xl border border-coffee-200 bg-coffee-50 px-4 py-3 text-sm"></div>
+        <div><label for="loginPassword" class="block text-xs font-bold mb-2">كلمة المرور</label><input id="loginPassword" type="password" autocomplete="current-password" dir="ltr" required class="w-full rounded-xl border border-coffee-200 bg-coffee-50 px-4 py-3 text-sm"></div>
+        <p id="loginError" role="alert" class="text-xs font-semibold text-red-700 text-center min-h-5"></p>
+        <button id="loginSubmitBtn" class="w-full py-3 rounded-xl bg-coffee-900 text-white font-bold">تسجيل الدخول</button>
+        <button id="resetPasswordBtn" type="button" class="w-full text-xs font-bold text-coffee-700 underline">نسيت كلمة المرور؟ إرسال رابط إعادة التعيين</button>
       </form>
     </section>
 
-    <!-- لوحة التحكم بعد تسجيل الدخول -->
     <section id="cashierDashboardSection" class="hidden space-y-5">
-      <!-- رأس اللوحة والإحصائيات -->
-      <div class="bg-white rounded-3xl border border-coffee-200 p-5 sm:p-6 shadow-xs">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-          <div>
-            <h2 class="text-lg font-extrabold text-coffee-950">لوحة إدارة الولاء</h2>
-            <p id="cashierEmailLabel" class="text-xs text-coffee-600 font-medium" dir="ltr">-</p>
-          </div>
-          <button
-            id="logoutBtn"
-            type="button"
-            class="px-4 py-2 rounded-xl bg-coffee-50 hover:bg-coffee-100 text-coffee-800 border border-coffee-200 text-xs font-bold transition cursor-pointer"
-          >
-            تسجيل الخروج
-          </button>
-        </div>
-
-        <!-- الإحصائيات السريعة -->
-        <div class="grid grid-cols-3 gap-3">
-          <div class="bg-coffee-50 rounded-2xl p-3.5 border border-coffee-200/70 text-center">
-            <span class="text-[11px] font-semibold text-coffee-600 block">إجمالي العملاء</span>
-            <span id="statTotalCustomers" class="text-xl font-extrabold text-coffee-950">0</span>
-          </div>
-          <div class="bg-coffee-50 rounded-2xl p-3.5 border border-coffee-200/70 text-center">
-            <span class="text-[11px] font-semibold text-coffee-600 block">الأختام المضافة</span>
-            <span id="statTotalStamps" class="text-xl font-extrabold text-coffee-950">0</span>
-          </div>
-          <div class="bg-coffee-50 rounded-2xl p-3.5 border border-coffee-200/70 text-center">
-            <span class="text-[11px] font-semibold text-coffee-600 block">الهدايا المستبدلة</span>
-            <span id="statTotalRewards" class="text-xl font-extrabold text-coffee-900">0</span>
-          </div>
+      <div class="bg-white rounded-3xl border border-coffee-200 p-5">
+        <div class="flex justify-between items-center gap-3 mb-5"><div><h2 class="font-extrabold">لوحة إدارة الولاء</h2><p id="cashierEmailLabel" dir="ltr" class="text-xs text-coffee-600"></p></div><button id="logoutBtn" class="px-4 py-2 rounded-xl bg-coffee-100 text-xs font-bold">تسجيل الخروج</button></div>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-coffee-50 rounded-xl p-3"><span class="text-xs">إجمالي العملاء</span><b id="statTotalCustomers" class="block text-xl">0</b></div>
+          <div class="bg-coffee-50 rounded-xl p-3"><span class="text-xs">الأختام المضافة</span><b id="statTotalStamps" class="block text-xl">0</b></div>
+          <div class="bg-coffee-50 rounded-xl p-3"><span class="text-xs">الهدايا المستبدلة</span><b id="statTotalRewards" class="block text-xl">0</b></div>
         </div>
       </div>
 
-      <!-- إضافة عميل جديد -->
-      <div class="bg-white rounded-3xl border border-coffee-200 p-5 sm:p-6 shadow-xs">
-        <h3 class="text-sm font-extrabold text-coffee-950 mb-3">تسجيل عميل جديد</h3>
+      <div class="bg-white rounded-3xl border border-coffee-200 p-5">
+        <h3 class="font-extrabold text-sm mb-3">تسجيل عميل جديد</h3>
         <form id="addCustomerForm" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <input
-            id="newCustName"
-            type="text"
-            placeholder="اسم العميل"
-            class="rounded-xl border border-coffee-200 bg-coffee-50 px-4 py-2.5 text-sm text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700"
-            required
-          />
-          <input
-            id="newCustPhone"
-            type="tel"
-            inputmode="numeric"
-            dir="ltr"
-            placeholder="رقم الهاتف"
-            class="rounded-xl border border-coffee-200 bg-coffee-50 px-4 py-2.5 text-sm text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700 text-right"
-            required
-          />
-          <button
-            type="submit"
-            class="rounded-xl bg-coffee-900 hover:bg-coffee-800 text-coffee-50 text-sm font-bold py-2.5 px-4 transition cursor-pointer"
-          >
-            + تسجيل العميل
-          </button>
+          <input id="newCustName" required placeholder="اسم العميل" class="rounded-xl border border-coffee-200 bg-coffee-50 px-3 py-3 text-sm">
+          <input id="newCustPhone" required type="tel" inputmode="numeric" dir="ltr" placeholder="رقم الهاتف" class="rounded-xl border border-coffee-200 bg-coffee-50 px-3 py-3 text-sm">
+          <button class="rounded-xl bg-coffee-900 text-white text-sm font-bold py-3">+ تسجيل العميل</button>
         </form>
       </div>
 
-      <!-- البحث وقائمة العملاء -->
-      <div class="bg-white rounded-3xl border border-coffee-200 p-5 sm:p-6 shadow-xs">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <h3 class="text-sm font-extrabold text-coffee-950">العملاء المسجلون</h3>
-          <input
-            id="searchCustomerInput"
-            type="search"
-            placeholder="ابحث بالاسم أو رقم الهاتف..."
-            class="w-full sm:w-64 rounded-xl border border-coffee-200 bg-coffee-50 px-4 py-2 text-xs font-medium text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700"
-          />
-        </div>
+      <div class="bg-white rounded-3xl border border-coffee-200 p-5">
+        <div class="flex flex-col sm:flex-row sm:justify-between gap-3 mb-4"><h3 class="font-extrabold text-sm">العملاء المسجلون</h3><input id="searchCustomerInput" type="search" placeholder="ابحث بالاسم أو الهاتف" class="rounded-xl border border-coffee-200 bg-coffee-50 px-3 py-2 text-xs"></div>
+        <div id="customersList" class="space-y-3"><p class="text-xs text-center text-coffee-600">جاري تحميل العملاء...</p></div>
+      </div>
 
-        <div id="customersList" class="space-y-3">
-          <p class="text-xs text-coffee-600 text-center py-6">لا يوجد عملاء مسجلون بعد.</p>
-        </div>
+      <div class="bg-white rounded-3xl border border-coffee-200 p-5">
+        <h3 class="font-extrabold text-sm mb-2">رفع صورة منتج</h3>
+        <p class="text-xs text-coffee-600 mb-3">اختر صورة واحفظها في Firebase Storage. يجب تفعيل Storage وضبط قواعده أولاً.</p>
+        <form id="imageUploadForm" class="space-y-3">
+          <input id="productImageName" type="text" placeholder="اسم المنتج (مثال: آيس لاتيه)" required class="w-full rounded-xl border border-coffee-200 bg-coffee-50 px-3 py-3 text-sm">
+          <input id="productImageFile" type="file" accept="image/*" required class="w-full text-xs">
+          <img id="productImagePreview" class="hidden max-h-52 rounded-xl object-contain mx-auto" alt="معاينة صورة المنتج">
+          <button id="uploadImageBtn" class="w-full rounded-xl bg-coffee-900 text-white py-3 text-sm font-bold">رفع الصورة</button>
+        </form>
+        <p id="imageUploadStatus" class="text-xs mt-3 text-center text-coffee-700"></p>
+        <div id="uploadedImagesList" class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4"></div>
       </div>
     </section>
   </main>
@@ -427,27 +147,19 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
-  getAuth,
-  signInWithPhoneNumber,
-  RecaptchaVerifier,
-  signInWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged,
-  setPersistence,
-  browserLocalPersistence
-} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+      getAuth, signInWithPhoneNumber, RecaptchaVerifier,
+      signInWithEmailAndPassword, sendPasswordResetEmail,
+      setPersistence, browserLocalPersistence,
+      signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
-      getFirestore,
-      doc,
-      getDoc,
-      setDoc,
-      updateDoc,
-      onSnapshot,
-      collection
+      getFirestore, doc, getDoc, setDoc, updateDoc,
+      onSnapshot, collection
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import {
+      getStorage, ref, uploadBytes, getDownloadURL, listAll
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
 
-    // إعدادات Firebase عبر المتغيرات العالمية للبيئة
-    // إعدادات مشروع A&M Coffee على Firebase
     const firebaseConfig = {
       apiKey: "AIzaSyD6EFlfVvvkj-q8WwAIl0Pzb6H7W6xkeutA",
       authDomain: "am-coffee-37944.firebaseapp.com",
@@ -461,585 +173,447 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
-
+    const storage = getStorage(app);
     const TOTAL_STAMPS = 8;
-    const customersColRef = collection(db, 'customers');
+    // لا تسمح بدخول لوحة الكاشير إلا لهذا البريد.
+    const CASHIER_EMAILS = ["ahmedmohamedf704@gmail.com"];
+    const customersColRef = collection(db, "customers");
 
-    // الحالة الداخلية
     let currentUser = null;
     let isCashierAuthenticated = false;
     let activeCustomerUnsub = null;
     let allCustomersUnsub = null;
     let allCustomersCache = [];
-    let lastViewedPhone = '';
     let recaptchaVerifier = null;
     let phoneConfirmation = null;
-
-    // عناصر الواجهة
-    const tabCustomer = document.getElementById('tabCustomer');
-    const tabCashier = document.getElementById('tabCashier');
-    const customerView = document.getElementById('customerView');
-    const cashierView = document.getElementById('cashierView');
-    const toastEl = document.getElementById('toast');
-
-    // عناصر واجهة العميل
-    const customerLookupForm = document.getElementById('customerLookupForm');
-    const customerPhoneInput = document.getElementById('customerPhoneInput');
-    const otpSection = document.getElementById('otpSection');
-    const customerOtpInput = document.getElementById('customerOtpInput');
-    const verifyOtpBtn = document.getElementById('verifyOtpBtn');
-    const customerNotFound = document.getElementById('customerNotFound');
-    const customerLoading = document.getElementById('customerLoading');
-    const customerCardContent = document.getElementById('customerCardContent');
-    const custNameDisplay = document.getElementById('custNameDisplay');
-    const custPhoneDisplay = document.getElementById('custPhoneDisplay');
-    const custRewardsDisplay = document.getElementById('custRewardsDisplay');
-    const custStampsCount = document.getElementById('custStampsCount');
-    const custRemainingBadge = document.getElementById('custRemainingBadge');
-    const custProgressBar = document.getElementById('custProgressBar');
-    const custMotivationText = document.getElementById('custMotivationText');
-    const custStampsGrid = document.getElementById('custStampsGrid');
-    const custRewardReady = document.getElementById('custRewardReady');
-
-    // عناصر لوحة الكاشير
-    const cashierLoginSection = document.getElementById('cashierLoginSection');
-    const cashierDashboardSection = document.getElementById('cashierDashboardSection');
-    const cashierLoginForm = document.getElementById('cashierLoginForm');
-    const loginEmail = document.getElementById('loginEmail');
-    const loginPassword = document.getElementById('loginPassword');
-    const loginError = document.getElementById('loginError');
-    const cashierEmailLabel = document.getElementById('cashierEmailLabel');
-    const logoutBtn = document.getElementById('logoutBtn');
-    const addCustomerForm = document.getElementById('addCustomerForm');
-    const newCustName = document.getElementById('newCustName');
-    const newCustPhone = document.getElementById('newCustPhone');
-    const searchCustomerInput = document.getElementById('searchCustomerInput');
-    const customersList = document.getElementById('customersList');
-    const statTotalCustomers = document.getElementById('statTotalCustomers');
-    const statTotalStamps = document.getElementById('statTotalStamps');
-    const statTotalRewards = document.getElementById('statTotalRewards');
-
-    // رسالة Toast
     let toastTimer;
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.remove('opacity-0', '-translate-y-2');
-      toastEl.classList.add('opacity-100', 'translate-y-0');
+
+    const $ = id => document.getElementById(id);
+    const toastEl = $("toast");
+
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.remove("opacity-0");
+      toastEl.classList.add("opacity-100");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
-        toastEl.classList.remove('opacity-100', 'translate-y-0');
-        toastEl.classList.add('opacity-0', '-translate-y-2');
-      }, 2800);
+        toastEl.classList.add("opacity-0");
+        toastEl.classList.remove("opacity-100");
+      }, 3200);
     }
 
-    // تنظيف رقم الهاتف ليصبح مفتاحاً موحداً
     function normalizePhone(raw) {
-      let value = (raw || '').replace(/[^\d+]/g, '').trim();
-      if (value.startsWith('00')) value = '+' + value.slice(2);
-      if (value.startsWith('+')) return value;
-      if (value.startsWith('0')) return '+20' + value.slice(1);
-      if (value.startsWith('20')) return '+' + value;
-      return '+20' + value;
+      let value = (raw || "").replace(/[^\d+]/g, "").trim();
+      if (value.startsWith("00")) value = "+" + value.slice(2);
+      if (value.startsWith("+")) return value;
+      if (value.startsWith("0")) return "+20" + value.slice(1);
+      if (value.startsWith("20")) return "+" + value;
+      return "+20" + value;
     }
 
-    // التبديل بين الواجهتين
     function switchTab(mode) {
-      if (mode === 'cashier') {
-        customerView.classList.add('hidden');
-        cashierView.classList.remove('hidden');
-        tabCashier.classList.add('bg-coffee-900', 'text-coffee-50');
-        tabCashier.classList.remove('text-coffee-700');
-        tabCustomer.classList.remove('bg-coffee-900', 'text-coffee-50');
-        tabCustomer.classList.add('text-coffee-700');
-      } else {
-        cashierView.classList.add('hidden');
-        customerView.classList.remove('hidden');
-        tabCustomer.classList.add('bg-coffee-900', 'text-coffee-50');
-        tabCustomer.classList.remove('text-coffee-700');
-        tabCashier.classList.remove('bg-coffee-900', 'text-coffee-50');
-        tabCashier.classList.add('text-coffee-700');
+      const customer = mode === "customer";
+      $("customerView").classList.toggle("hidden", !customer);
+      $("cashierView").classList.toggle("hidden", customer);
+      $("tabCustomer").className = "px-3 py-2 rounded-xl text-xs font-bold " + (customer ? "bg-coffee-900 text-white" : "text-coffee-700");
+      $("tabCashier").className = "px-3 py-2 rounded-xl text-xs font-bold " + (!customer ? "bg-coffee-900 text-white" : "text-coffee-700");
+    }
+    $("tabCustomer").addEventListener("click", () => switchTab("customer"));
+    $("tabCashier").addEventListener("click", () => switchTab("cashier"));
+
+    function renderCustomerQr(phone) {
+      const container = $("customerQr");
+      container.replaceChildren();
+      if (!window.QRCode) {
+        container.textContent = "تعذر تحميل مكتبة QR. تحقق من الإنترنت ثم أعد تحميل الصفحة.";
+        return;
       }
+      // يفتح الرابط البطاقة مع تعبئة الرقم فقط؛ لا يعرض بيانات العميل دون SMS.
+      const url = new URL(location.href);
+      url.search = "";
+      url.hash = "";
+      url.searchParams.set("phone", phone);
+      new QRCode(container, {
+        text: url.toString(),
+        width: 144,
+        height: 144,
+        colorDark: "#2C1E1A",
+        colorLight: "#FFFFFF",
+        correctLevel: QRCode.CorrectLevel.M
+      });
     }
 
-    tabCustomer.addEventListener('click', () => switchTab('customer'));
-    tabCashier.addEventListener('click', () => switchTab('cashier'));
-
-    // أيقونة كوب قهوة وكوكي
-    function getStampIcon(index, filled) {
-      const stroke = filled ? 'currentColor' : '#C8A98E';
-      if (index % 2 === 0) {
-        return `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M7 3v2M12 3v2"/></svg>`;
-      }
-      return `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><path d="M8.5 8.5v.01M16 15.5v.01M12 12v.01M11 17v.01M7 14v.01"/></svg>`;
-    }
-
-    // توليد QR SVG ثابت لكل عميل
-    function generateQrSvg(svgEl, text) {
-      const size = 29;
-      let markup = `<rect width="${size}" height="${size}" fill="#ffffff"/>`;
-
-      const drawFinder = (ox, oy) => {
-        markup += `<rect x="${ox}" y="${oy}" width="7" height="7" fill="#2C1E1A"/>`;
-        markup += `<rect x="${ox + 1}" y="${oy + 1}" width="5" height="5" fill="#ffffff"/>`;
-        markup += `<rect x="${ox + 2}" y="${oy + 2}" width="3" height="3" fill="#2C1E1A"/>`;
-      };
-      drawFinder(0, 0);
-      drawFinder(size - 7, 0);
-      drawFinder(0, size - 7);
-
-      let hash = 2166136261;
-      for (let i = 0; i < text.length; i++) {
-        hash ^= text.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-
-      for (let y = 0; y < size; y++) {
-        for (let x = 0; x < size; x++) {
-          const inTL = x < 8 && y < 8;
-          const inTR = x >= size - 8 && y < 8;
-          const inBL = x < 8 && y >= size - 8;
-          if (inTL || inTR || inBL) continue;
-          if (x === 6 || y === 6) {
-            if ((x + y) % 2 === 0) markup += `<rect x="${x}" y="${y}" width="1" height="1" fill="#2C1E1A"/>`;
-            continue;
-          }
-          hash ^= (x * 374761393 + y * 668265263);
-          hash = Math.imul(hash, 1274126177);
-          if (((hash >>> 0) % 10) < 5) {
-            markup += `<rect x="${x}" y="${y}" width="1" height="1" fill="#2C1E1A"/>`;
-          }
-        }
-      }
-      svgEl.innerHTML = markup;
-    }
-
-    // تأثير احتفالي (Confetti)
-    function launchConfetti() {
-      const canvas = document.getElementById('confettiCanvas');
-      const ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      canvas.classList.remove('hidden');
-
-      const colors = ['#3E2723', '#6D4C41', '#C8A98E', '#E8DDD3', '#2C1E1A'];
-      const particles = Array.from({ length: 70 }, () => ({
-        x: Math.random() * canvas.width,
-        y: -20 - Math.random() * 140,
-        r: 4 + Math.random() * 5,
-        dx: (Math.random() - 0.5) * 4,
-        dy: 3 + Math.random() * 4,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        rot: Math.random() * 360,
-      }));
-
-      let frames = 0;
-      function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        particles.forEach((p) => {
-          p.x += p.dx;
-          p.y += p.dy;
-          p.rot += 5;
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate((p.rot * Math.PI) / 180);
-          ctx.fillStyle = p.color;
-          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.4);
-          ctx.restore();
-        });
-        frames += 1;
-        if (frames < 120) {
-          requestAnimationFrame(draw);
-        } else {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          canvas.classList.add('hidden');
-        }
-      }
-      draw();
-    }
-
-    // عرض بيانات بطاقة العميل
     function renderCustomerCard(data) {
-      const stamps = Math.max(0, Math.min(TOTAL_STAMPS, data.stamps || 0));
+      const stamps = Math.max(0, Math.min(TOTAL_STAMPS, Number(data.stamps) || 0));
       const remaining = TOTAL_STAMPS - stamps;
-
-      custNameDisplay.textContent = data.name || 'عميل A&M';
-      custPhoneDisplay.textContent = data.phone || '';
-      custRewardsDisplay.textContent = data.totalRewardsRedeemed || 0;
-      custStampsCount.textContent = stamps;
-      custProgressBar.style.width = `${(stamps / TOTAL_STAMPS) * 100}%`;
-
-      if (remaining > 0) {
-        const remLabel = remaining === 1 ? 'ختم واحد' : remaining === 2 ? 'ختمين' : `${remaining} أختام`;
-        custRemainingBadge.textContent = `متبقي ${remLabel}`;
-        custMotivationText.textContent = `متبقي لك ${remLabel} للحصول على مشروب أو كوكيز مجاناً!`;
-        custRewardReady.classList.add('hidden');
-      } else {
-        custRemainingBadge.textContent = 'مكتمل 🎉';
-        custMotivationText.textContent = 'أتممت 8 أختام! هديتك جاهزة للاستبدال لدى الكاشير.';
-        custRewardReady.classList.remove('hidden');
-      }
-
-      custStampsGrid.innerHTML = '';
+      $("custNameDisplay").textContent = data.name || "عميل A&M";
+      $("custPhoneDisplay").textContent = data.phone || "";
+      $("custRewardsDisplay").textContent = Number(data.totalRewardsRedeemed) || 0;
+      $("custStampsCount").textContent = stamps;
+      $("custProgressBar").style.width = (stamps / TOTAL_STAMPS * 100) + "%";
+      $("custRemainingBadge").textContent = remaining ? `متبقي ${remaining} أختام` : "مكتمل 🎉";
+      $("custMotivationText").textContent = remaining ? `متبقي لك ${remaining} أختام للحصول على هدية مجانية!` : "أتممت 8 أختام! هديتك جاهزة.";
+      $("custRewardReady").classList.toggle("hidden", remaining !== 0);
+      $("customerCardNumber").textContent = data.phone || "";
+      renderCustomerQr(data.phone || currentUser?.phoneNumber || "");
+      $("custStampsGrid").innerHTML = "";
       for (let i = 0; i < TOTAL_STAMPS; i++) {
         const filled = i < stamps;
-        const isLast = i === TOTAL_STAMPS - 1;
-        const slot = document.createElement('div');
-        slot.className = [
-          'aspect-square rounded-2xl flex flex-col items-center justify-center border transition-all duration-300 relative',
-          filled
-            ? 'bg-coffee-900 border-coffee-900 text-coffee-50 shadow-xs stamp-pop'
-            : isLast
-              ? 'bg-coffee-100/70 border-dashed border-coffee-400 text-coffee-700'
-              : 'bg-coffee-50 border-dashed border-coffee-200 text-coffee-400'
-        ].join(' ');
-        slot.innerHTML = `
-          ${getStampIcon(i, filled)}
-          <span class="text-[10px] font-bold mt-1 ${filled ? 'text-coffee-200' : 'text-coffee-600'}">
-            ${isLast ? 'هدية' : i + 1}
-          </span>
-        `;
-        custStampsGrid.appendChild(slot);
+        const cell = document.createElement("div");
+        cell.className = `aspect-square rounded-2xl border flex flex-col items-center justify-center ${filled ? "bg-coffee-900 text-white border-coffee-900 stamp-pop" : "bg-coffee-50 text-coffee-400 border-dashed border-coffee-200"}`;
+        cell.innerHTML = `<span class="text-2xl">${filled ? "☕" : "○"}</span><span class="text-xs font-bold">${i === 7 ? "هدية" : i + 1}</span>`;
+        $("custStampsGrid").appendChild(cell);
       }
-
-      generateQrSvg(document.getElementById('custQrSvg'), `AMCOFFEE:${data.phone}`);
-      customerNotFound.classList.add('hidden');
-      customerLoading.classList.add('hidden');
-      customerCardContent.classList.remove('hidden');
+      $("customerLoading").classList.add("hidden");
+      $("customerNotFound").classList.add("hidden");
+      $("customerCardContent").classList.remove("hidden");
     }
 
-    // الاستماع اللحظي لبطاقة عميل واحد
     function watchCustomerByPhone(rawPhone) {
-      if (!currentUser) {
-        showToast('جاري الاتصال بقاعدة البيانات، حاول بعد لحظة');
+      if (!currentUser || !currentUser.phoneNumber) {
+        showToast("تحقق من رقم الهاتف أولاً");
         return;
       }
       const phone = normalizePhone(rawPhone);
-      if (!phone) return;
-      lastViewedPhone = phone;
+      if (activeCustomerUnsub) activeCustomerUnsub();
+      $("customerCardContent").classList.add("hidden");
+      $("customerNotFound").classList.add("hidden");
+      $("customerLoading").classList.remove("hidden");
 
-      if (activeCustomerUnsub) {
-        activeCustomerUnsub();
-        activeCustomerUnsub = null;
-      }
-
-      customerCardContent.classList.add('hidden');
-      customerNotFound.classList.add('hidden');
-      customerLoading.classList.remove('hidden');
-
-      const docRef = doc(db, 'customers', phone);
-      activeCustomerUnsub = onSnapshot(
-        docRef,
-        (snap) => {
-          customerLoading.classList.add('hidden');
-          if (!snap.exists()) {
-            customerCardContent.classList.add('hidden');
-            customerNotFound.classList.remove('hidden');
-            return;
-          }
-          const prevStamps = parseInt(custStampsCount.textContent, 10) || 0;
-          const data = snap.data();
-          renderCustomerCard(data);
-          if ((data.stamps || 0) === TOTAL_STAMPS && prevStamps < TOTAL_STAMPS) {
-            launchConfetti();
-          }
-        },
-        (err) => {
-          console.error('Customer listener error:', err);
-          customerLoading.classList.add('hidden');
-          showToast('تعذر تحميل البطاقة حالياً');
-        }
-      );
-    }
-
-    customerLookupForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const phone = normalizePhone(customerPhoneInput.value);
-      if (!/^\+20\d{10}$/.test(phone)) {
-        showToast('اكتب رقم موبايل مصري صحيح');
-        return;
-      }
-      try {
-        customerLoading.classList.remove('hidden');
-        customerNotFound.classList.add('hidden');
-        if (recaptchaVerifier) { recaptchaVerifier.clear(); recaptchaVerifier = null; }
-        recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', { size: 'invisible' });
-        phoneConfirmation = await signInWithPhoneNumber(auth, phone, recaptchaVerifier);
-        otpSection.classList.remove('hidden');
-        showToast('تم إرسال كود التحقق إلى هاتفك');
-      } catch (err) {
-        console.error('SMS send error:', err);
-        customerLoading.classList.add('hidden');
-        if (recaptchaVerifier) { recaptchaVerifier.clear(); recaptchaVerifier = null; }
-        showToast('تعذر إرسال الكود. راجع إعدادات SMS وحاول مرة أخرى');
-      }
-    });
-
-    verifyOtpBtn.addEventListener('click', async () => {
-      const code = customerOtpInput.value.trim();
-      if (!phoneConfirmation || !/^\d{6}$/.test(code)) { showToast('اكتب كود التحقق المكوّن من 6 أرقام'); return; }
-      try {
-        await phoneConfirmation.confirm(code);
-        otpSection.classList.add('hidden');
-        customerOtpInput.value = '';
-        showToast('تم التحقق من رقم الهاتف');
-      } catch (err) {
-        console.error('SMS verify error:', err);
-        showToast('الكود غير صحيح أو انتهت صلاحيته');
-      }
-    });
-
-    // رسم قائمة العملاء في لوحة الكاشير
-    function renderCustomersList() {
-      const q = searchCustomerInput.value.trim().toLowerCase();
-      const filtered = allCustomersCache.filter((c) => {
-        const name = (c.name || '').toLowerCase();
-        const phone = (c.phone || '').toLowerCase();
-        return !q || name.includes(q) || phone.includes(q);
-      });
-
-      // تحديث الإحصائيات
-      statTotalCustomers.textContent = allCustomersCache.length;
-      statTotalStamps.textContent = allCustomersCache.reduce((sum, c) => sum + (c.totalStampsGiven || c.stamps || 0), 0);
-      statTotalRewards.textContent = allCustomersCache.reduce((sum, c) => sum + (c.totalRewardsRedeemed || 0), 0);
-
-      if (filtered.length === 0) {
-        customersList.innerHTML = `<p class="text-xs text-coffee-600 text-center py-6">لا توجد نتائج مطابقة.</p>`;
-        return;
-      }
-
-      customersList.innerHTML = '';
-      filtered.forEach((c) => {
-        const stamps = c.stamps || 0;
-        const canRedeem = stamps >= TOTAL_STAMPS;
-        const row = document.createElement('div');
-        row.className = 'rounded-2xl border border-coffee-200 bg-coffee-50/70 p-4 flex flex-col gap-3';
-        row.innerHTML = `
-          <div class="flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <p class="text-sm font-extrabold text-coffee-950 truncate">${c.name || 'عميل'}</p>
-              <p dir="ltr" class="text-xs font-semibold text-coffee-600 text-right">${c.phone}</p>
-            </div>
-            <div class="text-left shrink-0">
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold ${canRedeem ? 'bg-coffee-900 text-coffee-50' : 'bg-white border border-coffee-200 text-coffee-900'}">
-                ${stamps} / ${TOTAL_STAMPS}
-              </span>
-              <span class="block text-[10px] text-coffee-600 mt-1">هدايا: ${c.totalRewardsRedeemed || 0}</span>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap gap-2">
-            <button
-              data-action="add"
-              data-phone="${c.phone}"
-              class="flex-1 min-w-[110px] py-2 px-3 rounded-xl bg-coffee-900 hover:bg-coffee-800 disabled:opacity-40 text-coffee-50 text-xs font-bold transition cursor-pointer"
-              ${stamps >= TOTAL_STAMPS ? 'disabled' : ''}
-            >+ إضافة ختم</button>
-
-            <button
-              data-action="undo"
-              data-phone="${c.phone}"
-              class="py-2 px-3 rounded-xl bg-white hover:bg-coffee-100 disabled:opacity-40 text-coffee-800 border border-coffee-200 text-xs font-bold transition cursor-pointer"
-              ${stamps <= 0 ? 'disabled' : ''}
-            >- تراجع</button>
-
-            <button
-              data-action="redeem"
-              data-phone="${c.phone}"
-              class="flex-1 min-w-[120px] py-2 px-3 rounded-xl ${canRedeem ? 'bg-coffee-400 hover:bg-coffee-600 text-coffee-950 gift-pulse' : 'bg-coffee-100 text-coffee-400'} disabled:opacity-50 text-xs font-extrabold transition cursor-pointer"
-              ${!canRedeem ? 'disabled' : ''}
-            >استبدال الهدية 🎉</button>
-          </div>
-        `;
-        customersList.appendChild(row);
-      });
-    }
-
-    searchCustomerInput.addEventListener('input', renderCustomersList);
-
-    // التعامل مع أزرار العملاء في لوحة الكاشير
-    customersList.addEventListener('click', async (e) => {
-      const btn = e.target.closest('button[data-action]');
-      if (!btn || !currentUser || !isCashierAuthenticated) return;
-
-      const phone = btn.dataset.phone;
-      const action = btn.dataset.action;
-      const customer = allCustomersCache.find((c) => c.phone === phone);
-      if (!customer) return;
-
-      const docRef = doc(db, 'customers', phone);
-      try {
-        if (action === 'add' && (customer.stamps || 0) < TOTAL_STAMPS) {
-          const next = (customer.stamps || 0) + 1;
-          await updateDoc(docRef, {
-            stamps: next,
-            totalStampsGiven: (customer.totalStampsGiven || customer.stamps || 0) + 1,
-            updatedAt: Date.now()
-          });
-          showToast(`تمت إضافة ختم لـ ${customer.name} (${next}/${TOTAL_STAMPS})`);
-          if (next === TOTAL_STAMPS) launchConfetti();
-        } else if (action === 'undo' && (customer.stamps || 0) > 0) {
-          const next = (customer.stamps || 0) - 1;
-          await updateDoc(docRef, {
-            stamps: next,
-            updatedAt: Date.now()
-          });
-          showToast(`تم التراجع عن ختم لـ ${customer.name}`);
-        } else if (action === 'redeem' && (customer.stamps || 0) >= TOTAL_STAMPS) {
-          await updateDoc(docRef, {
-            stamps: 0,
-            totalRewardsRedeemed: (customer.totalRewardsRedeemed || 0) + 1,
-            updatedAt: Date.now()
-          });
-          launchConfetti();
-          showToast(`تم استبدال هدية ${customer.name} بنجاح 🎉`);
-        }
-      } catch (err) {
-        console.error('Update error:', err);
-        showToast('حدث خطأ أثناء تحديث البطاقة');
-      }
-    });
-
-    // الاستماع لكل العملاء (للداشبورد بعد تسجيل الدخول)
-    function startCashierListener() {
-      if (!currentUser || !isCashierAuthenticated) return;
-      if (allCustomersUnsub) allCustomersUnsub();
-      allCustomersUnsub = onSnapshot(
-        customersColRef,
-        (snapshot) => {
-          allCustomersCache = snapshot.docs
-            .map((d) => ({ id: d.id, ...d.data() }))
-            .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-          renderCustomersList();
-        },
-        (err) => {
-          console.error('Cashier list error:', err);
-          showToast('تعذر تحميل قائمة العملاء');
-        }
-      );
-    }
-
-    // تسجيل عميل جديد
-    addCustomerForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentUser || !isCashierAuthenticated) return;
-
-      const name = newCustName.value.trim();
-      const phone = normalizePhone(newCustPhone.value);
-      if (!name || !phone) {
-        showToast('أدخل الاسم ورقم الهاتف بشكل صحيح');
-        return;
-      }
-
-      try {
-        const docRef = doc(db, 'customers', phone);
-        const existing = await getDoc(docRef);
-        if (existing.exists()) {
-          showToast('هذا الرقم مسجل بالفعل');
+      activeCustomerUnsub = onSnapshot(doc(db, "customers", phone), snap => {
+        $("customerLoading").classList.add("hidden");
+        if (!snap.exists()) {
+          $("customerCardContent").classList.add("hidden");
+          $("customerNotFound").classList.remove("hidden");
           return;
         }
-        await setDoc(docRef, {
-          name,
-          phone,
-          stamps: 0,
-          totalStampsGiven: 0,
-          totalRewardsRedeemed: 0,
-          updatedAt: Date.now()
-        });
-        newCustName.value = '';
-        newCustPhone.value = '';
-        showToast(`تم تسجيل ${name} بنجاح`);
-      } catch (err) {
-        console.error('Add customer error:', err);
-        showToast('تعذر تسجيل العميل، تأكد من الصلاحيات');
+        renderCustomerCard(snap.data());
+      }, err => {
+        console.error("Customer read error:", err);
+        $("customerLoading").classList.add("hidden");
+        showToast(err.code === "permission-denied" ? "صلاحيات Firestore لا تسمح بعرض البطاقة" : "تعذر تحميل البطاقة");
+      });
+    }
+
+    $("customerLookupForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const phone = normalizePhone($("customerPhoneInput").value);
+      if (!/^\+20\d{10}$/.test(phone)) {
+        showToast("اكتب رقم موبايل مصري صحيح");
+        return;
+      }
+      try {
+        $("customerLoading").classList.remove("hidden");
+        $("customerNotFound").classList.add("hidden");
+        if (recaptchaVerifier) {
+          recaptchaVerifier.clear();
+          recaptchaVerifier = null;
+        }
+        recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "invisible" });
+        phoneConfirmation = await signInWithPhoneNumber(auth, phone, recaptchaVerifier);
+        $("otpSection").classList.remove("hidden");
+        showToast("تم إرسال كود التحقق إلى هاتفك");
+      } catch (error) {
+        console.error("SMS send:", error);
+        $("customerLoading").classList.add("hidden");
+        showToast("تعذر إرسال الكود: " + (error.code || "راجع إعدادات Phone Authentication"));
+        if (recaptchaVerifier) {
+          recaptchaVerifier.clear();
+          recaptchaVerifier = null;
+        }
       }
     });
-// تسجيل دخول الكاشير (Email/Password)
-cashierLoginForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
 
-  loginError.textContent = '';
+    $("verifyOtpBtn").addEventListener("click", async () => {
+      const code = $("customerOtpInput").value.trim();
+      if (!phoneConfirmation || !/^\d{6}$/.test(code)) {
+        showToast("اكتب كود التحقق المكوّن من 6 أرقام");
+        return;
+      }
+      try {
+        await phoneConfirmation.confirm(code);
+        $("otpSection").classList.add("hidden");
+        $("customerOtpInput").value = "";
+        showToast("تم التحقق من رقم الهاتف");
+      } catch (error) {
+        console.error("OTP verify:", error);
+        showToast("تعذر التحقق: " + (error.code || "راجع الكود"));
+      }
+    });
 
-  const email = loginEmail.value.trim().toLowerCase();
-  const password = loginPassword.value;
-  const submitBtn = document.getElementById('loginSubmitBtn');
+    function renderCustomersList() {
+      const q = $("searchCustomerInput").value.trim().toLowerCase();
+      const filtered = allCustomersCache.filter(c =>
+        !q || (c.name || "").toLowerCase().includes(q) || (c.phone || "").includes(q)
+      );
+      $("statTotalCustomers").textContent = allCustomersCache.length;
+      $("statTotalStamps").textContent = allCustomersCache.reduce((sum,c) => sum + (Number(c.totalStampsGiven) || Number(c.stamps) || 0), 0);
+      $("statTotalRewards").textContent = allCustomersCache.reduce((sum,c) => sum + (Number(c.totalRewardsRedeemed) || 0), 0);
 
-  if (!email || !password) {
-    loginError.textContent = 'اكتب البريد الإلكتروني وكلمة المرور';
-    return;
-  }
+      if (!filtered.length) {
+        $("customersList").innerHTML = '<p class="text-xs text-center text-coffee-600 py-5">لا توجد نتائج مطابقة.</p>';
+        return;
+      }
+      $("customersList").innerHTML = "";
+      filtered.forEach(c => {
+        const stamps = Number(c.stamps) || 0;
+        const canRedeem = stamps >= TOTAL_STAMPS;
+        const row = document.createElement("div");
+        row.className = "rounded-2xl border border-coffee-200 bg-coffee-50 p-4 space-y-3";
+        const info = document.createElement("div");
+        info.className = "flex justify-between gap-3";
+        const name = document.createElement("div");
+        name.innerHTML = `<b class="text-sm"></b><p class="text-xs text-coffee-600" dir="ltr"></p>`;
+        name.querySelector("b").textContent = c.name || "عميل";
+        name.querySelector("p").textContent = c.phone || "";
+        const count = document.createElement("b");
+        count.className = "text-sm";
+        count.textContent = `${stamps} / 8`;
+        info.append(name,count);
+        row.append(info);
+        const actions = document.createElement("div");
+        actions.className = "flex flex-wrap gap-2";
+        [["add","+ إضافة ختم",stamps >= 8],["undo","- تراجع",stamps <= 0],["redeem","استبدال الهدية 🎉",!canRedeem]].forEach(([action,label,disabled]) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.dataset.action = action;
+          button.dataset.phone = c.phone;
+          button.disabled = disabled;
+          button.textContent = label;
+          button.className = "flex-1 rounded-xl px-3 py-2 text-xs font-bold bg-coffee-900 text-white disabled:opacity-30";
+          actions.appendChild(button);
+        });
+        row.append(actions);
+        $("customersList").appendChild(row);
+      });
+    }
 
-  submitBtn.disabled = true;
-  submitBtn.textContent = 'جاري تسجيل الدخول...';
+    $("searchCustomerInput").addEventListener("input", renderCustomersList);
 
-  try {
-    await setPersistence(auth, browserLocalPersistence);
+    $("customersList").addEventListener("click", async event => {
+      const button = event.target.closest("button[data-action]");
+      if (!button || !isCashierAuthenticated) return;
+      const customer = allCustomersCache.find(c => c.phone === button.dataset.phone);
+      if (!customer) return;
+      const phone = customer.phone;
+      const refDoc = doc(db, "customers", phone);
+      const stamps = Number(customer.stamps) || 0;
+      try {
+        if (button.dataset.action === "add" && stamps < 8) {
+          await updateDoc(refDoc, { stamps: stamps + 1, totalStampsGiven: (Number(customer.totalStampsGiven) || stamps) + 1, updatedAt: Date.now() });
+          showToast("تمت إضافة ختم بنجاح");
+        } else if (button.dataset.action === "undo" && stamps > 0) {
+          await updateDoc(refDoc, { stamps: stamps - 1, updatedAt: Date.now() });
+          showToast("تم التراجع عن الختم");
+        } else if (button.dataset.action === "redeem" && stamps >= 8) {
+          await updateDoc(refDoc, { stamps: 0, totalRewardsRedeemed: (Number(customer.totalRewardsRedeemed) || 0) + 1, updatedAt: Date.now() });
+          showToast("تم استبدال الهدية بنجاح 🎉");
+        }
+      } catch (error) {
+        console.error("Customer update:", error);
+        showToast("تعذر التحديث: " + (error.code || "تحقق من قواعد Firestore"));
+      }
+    });
 
-    const result = await signInWithEmailAndPassword(
-      auth,
-      email,
-      password
-    );
+    function startCashierListener() {
+      if (!isCashierAuthenticated) return;
+      if (allCustomersUnsub) allCustomersUnsub();
+      allCustomersUnsub = onSnapshot(customersColRef, snapshot => {
+        allCustomersCache = snapshot.docs.map(d => ({id:d.id,...d.data()})).sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        renderCustomersList();
+      }, error => {
+        console.error("Cashier Firestore listener:", error);
+        showToast(error.code === "permission-denied" ? "تم الدخول لكن قواعد Firestore تمنع قراءة العملاء" : "تعذر تحميل العملاء: " + (error.code || ""));
+      });
+    }
 
-    console.log('Login successful:', result.user.email);
-    loginError.textContent = '';
-    showToast('تم تسجيل الدخول بنجاح');
+    $("addCustomerForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!isCashierAuthenticated) return;
+      const name = $("newCustName").value.trim();
+      const phone = normalizePhone($("newCustPhone").value);
+      if (!name || !/^\+20\d{10}$/.test(phone)) {
+        showToast("أدخل الاسم ورقم هاتف مصري صحيح");
+        return;
+      }
+      try {
+        const refDoc = doc(db, "customers", phone);
+        const existing = await getDoc(refDoc);
+        if (existing.exists()) {
+          showToast("هذا الرقم مسجل بالفعل");
+          return;
+        }
+        await setDoc(refDoc, { name, phone, stamps:0, totalStampsGiven:0, totalRewardsRedeemed:0, updatedAt:Date.now() });
+        $("newCustName").value = "";
+        $("newCustPhone").value = "";
+        showToast("تم تسجيل العميل بنجاح");
+      } catch (error) {
+        console.error("Add customer:", error);
+        showToast("تعذر التسجيل: " + (error.code || "تحقق من قواعد Firestore"));
+      }
+    });
 
-  } catch (err) {
-    console.error('Login error code:', err.code);
-    console.error('Login error message:', err.message);
+    $("cashierLoginForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      $("loginError").textContent = "";
+      const button = $("loginSubmitBtn");
+      button.disabled = true;
+      button.textContent = "جاري تسجيل الدخول...";
+      try {
+        await setPersistence(auth, browserLocalPersistence);
+        const credential = await signInWithEmailAndPassword(auth, $("loginEmail").value.trim(), $("loginPassword").value);
+        if (!CASHIER_EMAILS.includes((credential.user.email || "").toLowerCase())) {
+          await signOut(auth);
+          throw Object.assign(new Error("هذا الحساب غير مصرح له بدخول لوحة الكاشير."), { code: "app/not-cashier" });
+        }
+        $("loginPassword").value = "";
+        showToast("تم تسجيل الدخول بنجاح");
+      } catch (error) {
+        console.error("Firebase login error:", error.code, error.message);
+        const messages = {
+          "auth/invalid-email":"صيغة البريد الإلكتروني غير صحيحة.",
+          "auth/user-not-found":"هذا البريد غير مسجل في مشروع Firebase الحالي.",
+          "auth/wrong-password":"كلمة المرور غير صحيحة.",
+          "auth/invalid-credential":"بيانات الدخول غير صحيحة، أو الحساب غير موجود في مشروع Firebase المتصل.",
+          "auth/user-disabled":"هذا الحساب معطّل.",
+          "auth/too-many-requests":"محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.",
+          "auth/network-request-failed":"تعذر الاتصال بالإنترنت. تحقق من الاتصال.",
+          "auth/operation-not-allowed":"Email/Password غير مفعّل في Firebase Authentication.",
+          "app/not-cashier":"هذا الحساب غير مصرح له بدخول لوحة الكاشير."
+        };
+        $("loginError").textContent = messages[error.code] || `تعذر الدخول (${error.code || "خطأ غير معروف"})`;
+      } finally {
+        button.disabled = false;
+        button.textContent = "تسجيل الدخول";
+      }
+    });
 
-    const errors = {
-      'auth/invalid-credential': 'البريد أو كلمة المرور غير صحيحة، أو الحساب غير موجود.',
-      'auth/invalid-login-credentials': 'البريد أو كلمة المرور غير صحيحة.',
-      'auth/user-not-found': 'الحساب غير موجود في Firebase.',
-      'auth/wrong-password': 'كلمة المرور غير صحيحة.',
-      'auth/invalid-email': 'صيغة البريد الإلكتروني غير صحيحة.',
-      'auth/user-disabled': 'هذا الحساب تم تعطيله.',
-      'auth/too-many-requests': 'محاولات كثيرة. انتظر قليلاً وحاول مرة أخرى.',
-      'auth/network-request-failed': 'مشكلة في الإنترنت. تأكد من الاتصال.',
-      'auth/operation-not-allowed': 'تسجيل الدخول بالبريد وكلمة المرور غير مفعّل في Firebase.',
-      'auth/invalid-api-key': 'مفتاح Firebase غير صحيح.',
-      'auth/unauthorized-domain': 'الدومين غير مضاف في إعدادات Firebase.'
-    };
+    $("resetPasswordBtn").addEventListener("click", async () => {
+      const email = $("loginEmail").value.trim();
+      if (!email) {
+        $("loginError").textContent = "اكتب بريدك الإلكتروني أولاً ثم اضغط نسيت كلمة المرور.";
+        $("loginEmail").focus();
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        $("loginError").className = "text-xs font-semibold text-green-700 text-center min-h-5";
+        $("loginError").textContent = "تم إرسال رابط إعادة تعيين كلمة المرور. راجع البريد الوارد والرسائل غير المرغوب فيها.";
+      } catch (error) {
+        console.error("Password reset:", error);
+        $("loginError").className = "text-xs font-semibold text-red-700 text-center min-h-5";
+        $("loginError").textContent = `تعذر إرسال الرابط (${error.code || "خطأ"})`;
+      }
+    });
 
-    loginError.textContent =
-      errors[err.code] || `حصل خطأ: ${err.code || err.message}`;
-
-  } finally {
-    submitBtn.disabled = false;
-    submitBtn.textContent = 'تسجيل الدخول';
-  }
-});
-
-    // مراقبة حالة المصادقة: الكاشير بالبريد، والعميل برقم الهاتف
-    onAuthStateChanged(auth, (user) => {
-      currentUser = user;
-      isCashierAuthenticated = Boolean(user && user.email);
-      if (isCashierAuthenticated) {
-        cashierLoginSection.classList.add('hidden');
-        cashierDashboardSection.classList.remove('hidden');
-        cashierEmailLabel.textContent = user.email || 'حساب الكاشير';
-        startCashierListener();
-      } else {
-        cashierDashboardSection.classList.add('hidden');
-        cashierLoginSection.classList.remove('hidden');
+    $("logoutBtn").addEventListener("click", async () => {
+      try {
         if (allCustomersUnsub) { allCustomersUnsub(); allCustomersUnsub = null; }
+        if (activeCustomerUnsub) { activeCustomerUnsub(); activeCustomerUnsub = null; }
+        await signOut(auth);
+        showToast("تم تسجيل الخروج");
+        switchTab("customer");
+      } catch (error) {
+        console.error("Logout:", error);
+        showToast("تعذر تسجيل الخروج");
+      }
+    });
+
+    $("productImageFile").addEventListener("change", () => {
+      const file = $("productImageFile").files[0];
+      const preview = $("productImagePreview");
+      if (!file) { preview.classList.add("hidden"); return; }
+      if (!file.type.startsWith("image/")) {
+        showToast("اختر ملف صورة فقط");
+        $("productImageFile").value = "";
+        preview.classList.add("hidden");
+        return;
+      }
+      preview.src = URL.createObjectURL(file);
+      preview.classList.remove("hidden");
+    });
+
+    $("imageUploadForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!isCashierAuthenticated) return;
+      const file = $("productImageFile").files[0];
+      const name = $("productImageName").value.trim();
+      if (!file || !name) { showToast("اكتب اسم المنتج واختر صورة"); return; }
+      if (file.size > 5 * 1024 * 1024) { showToast("حجم الصورة يجب ألا يتجاوز 5 ميجابايت"); return; }
+      const button = $("uploadImageBtn");
+      button.disabled = true;
+      button.textContent = "جاري رفع الصورة...";
+      $("imageUploadStatus").textContent = "";
+      try {
+        const safeName = name.replace(/[^\u0600-\u06FFa-zA-Z0-9_-]/g, "_");
+        const path = `products/${Date.now()}_${safeName}_${file.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
+        const imageRef = ref(storage, path);
+        await uploadBytes(imageRef, file, { contentType: file.type });
+        const url = await getDownloadURL(imageRef);
+        await setDoc(doc(db, "siteImages", String(Date.now())), { name, path, url, createdAt: Date.now(), uploadedBy: currentUser.email });
+        $("imageUploadStatus").textContent = "تم رفع الصورة وحفظ رابطها بنجاح.";
+        $("imageUploadForm").reset();
+        $("productImagePreview").classList.add("hidden");
+        await loadUploadedImages();
+        showToast("تم رفع صورة المنتج");
+      } catch (error) {
+        console.error("Image upload:", error);
+        $("imageUploadStatus").textContent = `فشل رفع الصورة: ${error.code || error.message || "خطأ"}`;
+      } finally {
+        button.disabled = false;
+        button.textContent = "رفع الصورة";
+      }
+    });
+
+    async function loadUploadedImages() {
+      const container = $("uploadedImagesList");
+      container.innerHTML = "";
+      try {
+        const result = await listAll(ref(storage, "products"));
+        for (const item of result.items) {
+          const url = await getDownloadURL(item);
+          const img = document.createElement("img");
+          img.src = url;
+          img.alt = "صورة منتج";
+          img.className = "w-full h-28 object-cover rounded-xl border border-coffee-200";
+          container.appendChild(img);
+        }
+      } catch (error) {
+        console.error("List images:", error);
+        $("imageUploadStatus").textContent = `تعذر عرض الصور (${error.code || "Storage"})`;
+      }
+    }
+
+    onAuthStateChanged(auth, user => {
+      currentUser = user;
+      isCashierAuthenticated = Boolean(user && user.email && CASHIER_EMAILS.includes(user.email.toLowerCase()));
+      if (user && user.email && !isCashierAuthenticated) {
+        signOut(auth).catch(error => console.error("Unauthorized sign-out:", error));
+      }
+      if (isCashierAuthenticated) {
+        $("cashierLoginSection").classList.add("hidden");
+        $("cashierDashboardSection").classList.remove("hidden");
+        $("cashierEmailLabel").textContent = user.email;
+        startCashierListener();
+        loadUploadedImages();
+      } else {
+        $("cashierDashboardSection").classList.add("hidden");
+        $("cashierLoginSection").classList.remove("hidden");
+        if (allCustomersUnsub) { allCustomersUnsub(); allCustomersUnsub = null; }
+        allCustomersCache = [];
         if (user && user.phoneNumber) {
-          switchTab('customer');
-          customerPhoneInput.value = user.phoneNumber;
+          switchTab("customer");
+          $("customerPhoneInput").value = user.phoneNumber;
           watchCustomerByPhone(user.phoneNumber);
         }
       }
     });
 
-    // لا يتم تسجيل دخول مجهول؛ العميل يثبت ملكية رقم الهاتف برسالة SMS
-    async function init() {
-      const params = new URLSearchParams(window.location.search);
-      const phoneParam = params.get('phone');
-      if (phoneParam) customerPhoneInput.value = phoneParam;
+    const params = new URLSearchParams(location.search);
+    if (params.get("phone")) {
+      const qrPhone = params.get("phone");
+      $("customerPhoneInput").value = qrPhone.startsWith("+20") ? "0" + qrPhone.slice(3) : qrPhone;
     }
-
-    init();
   </script>
 </body>
 </html>
