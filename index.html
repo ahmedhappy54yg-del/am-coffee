@@ -427,13 +427,15 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
-      getAuth,
-      signInWithPhoneNumber,
-      RecaptchaVerifier,
-      signInWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  getAuth,
+  signInWithPhoneNumber,
+  RecaptchaVerifier,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged,
+  setPersistence,
+  browserLocalPersistence
+} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore,
       doc,
@@ -951,34 +953,63 @@
         showToast('تعذر تسجيل العميل، تأكد من الصلاحيات');
       }
     });
+// تسجيل دخول الكاشير (Email/Password)
+cashierLoginForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
 
-    // تسجيل دخول الكاشير (Email/Password)
-    cashierLoginForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      loginError.textContent = '';
-      try {
-        await signInWithEmailAndPassword(auth, loginEmail.value.trim(), loginPassword.value);
-        showToast('تم تسجيل الدخول بنجاح');
-      } catch (err) {
-        console.error('Login error:', err);
-        loginError.textContent = 'البريد الإلكتروني أو كلمة المرور غير صحيحة';
-      }
-    });
+  loginError.textContent = '';
 
-    logoutBtn.addEventListener('click', async () => {
-      try {
-        if (allCustomersUnsub) {
-          allCustomersUnsub();
-          allCustomersUnsub = null;
-        }
-        await signOut(auth);
-        customerCardContent.classList.add('hidden');
-        otpSection.classList.add('hidden');
-        showToast('تم تسجيل الخروج');
-      } catch (err) {
-        console.error('Logout error:', err);
-      }
-    });
+  const email = loginEmail.value.trim().toLowerCase();
+  const password = loginPassword.value;
+  const submitBtn = document.getElementById('loginSubmitBtn');
+
+  if (!email || !password) {
+    loginError.textContent = 'اكتب البريد الإلكتروني وكلمة المرور';
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'جاري تسجيل الدخول...';
+
+  try {
+    await setPersistence(auth, browserLocalPersistence);
+
+    const result = await signInWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
+    console.log('Login successful:', result.user.email);
+    loginError.textContent = '';
+    showToast('تم تسجيل الدخول بنجاح');
+
+  } catch (err) {
+    console.error('Login error code:', err.code);
+    console.error('Login error message:', err.message);
+
+    const errors = {
+      'auth/invalid-credential': 'البريد أو كلمة المرور غير صحيحة، أو الحساب غير موجود.',
+      'auth/invalid-login-credentials': 'البريد أو كلمة المرور غير صحيحة.',
+      'auth/user-not-found': 'الحساب غير موجود في Firebase.',
+      'auth/wrong-password': 'كلمة المرور غير صحيحة.',
+      'auth/invalid-email': 'صيغة البريد الإلكتروني غير صحيحة.',
+      'auth/user-disabled': 'هذا الحساب تم تعطيله.',
+      'auth/too-many-requests': 'محاولات كثيرة. انتظر قليلاً وحاول مرة أخرى.',
+      'auth/network-request-failed': 'مشكلة في الإنترنت. تأكد من الاتصال.',
+      'auth/operation-not-allowed': 'تسجيل الدخول بالبريد وكلمة المرور غير مفعّل في Firebase.',
+      'auth/invalid-api-key': 'مفتاح Firebase غير صحيح.',
+      'auth/unauthorized-domain': 'الدومين غير مضاف في إعدادات Firebase.'
+    };
+
+    loginError.textContent =
+      errors[err.code] || `حصل خطأ: ${err.code || err.message}`;
+
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'تسجيل الدخول';
+  }
+});
 
     // مراقبة حالة المصادقة: الكاشير بالبريد، والعميل برقم الهاتف
     onAuthStateChanged(auth, (user) => {
